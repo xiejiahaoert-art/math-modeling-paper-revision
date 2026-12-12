@@ -10,7 +10,7 @@ from xml.etree import ElementTree as ET
 W = '{http://schemas.openxmlformats.org/wordprocessingml/2006/main}'
 M = '{http://schemas.openxmlformats.org/officeDocument/2006/math}'
 O = '{urn:schemas-microsoft-com:office:office}'
-LABEL = r'([图表])\s*(\d+(?:[.-]\d+)*)'
+LABEL = r'([图表])\s*((?:[A-Z][.-])?\d+(?:[.-]\d+)*)'
 REFERENCE = re.compile(LABEL)
 CAPTION = re.compile('^' + LABEL + r'(?!\d)(?=\s|[：:])')
 EQ = re.compile(r'[（(]\s*(\d+)\s*[）)]\s*$')
@@ -24,6 +24,20 @@ def inspect(path, stop=None):
         doc = ET.fromstring(z.read(info))
     records, stops, bad, equations = [], [], [], []
     labels, mentions = defaultdict(list), defaultdict(list)
+    word_refs, bookmarks = [], {}
+    para_no = {p: i for i, p in enumerate(doc.iter(W+'p'), 1)}
+    left_objects = {}
+    for tr in doc.iter(W+'tr'):
+        before = []
+        for tc in tr.findall(W+'tc'):
+            cell = tc.findall(W+'p')
+            if len(before) == 1:
+                for paragraph in cell:
+                    left_objects[para_no[paragraph]] = before[0]
+            before.extend(para_no[paragraph] for paragraph in cell if
+                          paragraph.find('.//'+M+'oMath') is not None or
+                          any(re.search('equation|mathtype', obj.get('ProgID', ''), re.I)
+                              for obj in paragraph.iter(O+'OLEObject')))
     omml = ole = 0
     for no, p in enumerate(doc.iter(W+'p'), 1):
         text = ''.join((' ' if x.tag == W+'tab' else x.text or '')
@@ -34,6 +48,10 @@ def inspect(path, stop=None):
             stops.append({'段号': no, '文字': text[:70]})
             break
         records.append(no)
+        for bookmark in p.iter(W+'bookmarkStart'):
+            bookmarks[bookmark.get(W+'name', '')] = no
+        for match in re.finditer(r'\bREF\s+"?([^"\s\\]+)', fields, re.I):
+            word_refs.append((no, match[1]))
         if re.search(r'�|错误[！!]\s*未找到引用源|Error!\s*Reference source not found',text,re.I):
             bad.append({'段号':no, '片段':text[:100]})
         n = sum(1 for _ in p.iter(M+'oMath'))
@@ -44,8 +62,10 @@ def inspect(path, stop=None):
         eq = EQ.search(text)
         eq_field = re.search(r'\bSEQ\s+(?:Equation|公式)\b', fields, re.I)
         if (n or k or eq_field) and eq:
-            equations.append({'段号':no, '编号':int(eq[1]),
-                              '定位方式':'SEQ 域' if eq_field else '对象与同段编号'})
+            obj = no if n or k else left_objects.get(no)
+            equations.append({'段号':no, '编号':int(eq[1]), '对象候选段':obj,
+                              '定位方式':('同表行前格对象与 SEQ 域' if obj and obj != no else
+                                         'SEQ 域' if eq_field else '对象与同段编号')})
         style = p.find('./'+W+'pPr/'+W+'pStyle')
         sty = style.get(W+'val','') if style is not None else ''
         seq = re.search(r'\bSEQ\s+(?:Table|Figure|图|表)',fields,re.I)
@@ -69,6 +89,8 @@ def inspect(path, stop=None):
         '同号多处题注候选':[key for key in labels if len(labels[key])>1],
         '仅见提及的标号':{k:v for k,v in mentions.items() if k not in labels},
         'Word数学对象数':omml, '疑似公式OLE对象数':ole,
+        'REF域目标候选':[{'来源段':a, '目标段':bookmarks.get(b)} for a,b in word_refs],
+        '范围内未找到目标的REF来源段':[a for a,b in word_refs if b not in bookmarks],
         '公式同段末尾编号候选':equations,
         '相邻编号待查':[{'前段':a['段号'],'后段':b['段号'],'编号':[a['编号'],b['编号']]}
                    for a,b in zip(equations, equations[1:]) if b['编号'] != a['编号']+1],

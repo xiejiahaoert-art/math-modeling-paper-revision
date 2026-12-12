@@ -6,6 +6,21 @@
 
 这个项目就从这次改稿开始。我们把 **5 段老师的指导录音、后续口头反馈、多轮人机协作改稿记录和实验复核结果** 整理成一个 Codex Skill，帮助已有初稿的建模团队定位问题、改写关键段落，并检查修改后的结论能否由图表、数据和代码支撑。
 
+## 查一条修改从哪里来、最后有没有保留
+
+**[先看终版差异和待核对项](references/audit.md)**。例如，第 5 页式（4）和式（5）连续写了同一个时间换算式。一个是 MathType 对象，一个是 Word 公式，单查编号连续性会漏掉它们。第 28 页也没有合入单独修订过的工具声明。正文上下页边距实测约 23.99 mm，低于随稿规范的 25 mm。
+
+| 想查什么 | 到哪里找 |
+| --- | --- |
+| 老师说过什么，后来又改过几次 | [五段录音时间线](references/recording-map.md) · [11 组对话、79 轮记录](references/dialogues.md) |
+| 哪一版开始改行距、分段、字距与注释 | [40 条版本记录](references/versions.csv) · [24 份正文 Word 的 308 组参数样本](references/style-history.csv) |
+| 终版某一段的真实设置 | [7,181 段逐段明细](references/paragraph-detail.csv) · [字形、字距、上下标](references/font-detail.csv) |
+| 图表具体补了哪句话 | [逐图逐表改写和文献用途](references/evidence.md) · [题注和解读位置](references/caption-check.csv) · [表格列宽、边线和内边距](references/table-layout.csv) |
+| 旧式号现在变成了什么，引用指到哪里 | [77 个公式对象与式号](references/equations.csv) · [79 处引用与 PDF 跳转页](references/crossrefs.csv) |
+| 图片和附录是否对应支撑包 | [13 张图片逐项核对](references/image-check.csv) · [31 个模块逐行核对](references/module-check.csv) |
+
+这批记录只保留与改稿有关的转述、位置和测量结果。若想沿一条意见查到底，可以从录音②的 02:48 找到早期式（5）（6），查出它们在终版变为式（21）（22），再按段号 115、117 核对两处解释的缩进和字距。
+
 ## 从初稿到终版，Word 里具体改了什么
 
 初稿用 LaTeX 排版，终版从手改的 Word 导出。初稿正文相邻两行的基线实测相距 **19.07 磅**，终版设为 **固定 20 磅**。两版都没有给普通正文段落额外加固定间距。需要在 Word 里重现终版时，按下表分开设置。
@@ -75,5 +90,6 @@
 | [修订沿革与版本对照](references/history.md) | 查找原始意见、后续更正和复算发现 |
 | [逐项修改与验收](references/revision.md) | 参考替换段落，核对每项修改是否完成 |
 | [Word 只读检查脚本](scripts/inspect_docx.py) | 定位题注、引用和公式编号，筛出需要人工复查的段落 |
+| [逐段参数导出脚本](scripts/export_layout.py) | 导出自己的 Word 段落参数，不导出论文原文。运行示例见[成稿核对末节](references/audit.md) |
 
 本案例的图号、页数和排版选择只适用于对应稿件。换题使用时，以当前论文、实验数据和竞赛规范为准。脚本只能检查 Word 文档结构，图表含义、最终版面和实验结果需要分别核验。

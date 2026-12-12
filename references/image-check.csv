@@ -1,0 +1,14 @@
+﻿图号,嵌入像素宽,嵌入像素高,Word宽cm,Word高cm,水平有效ppi,垂直有效ppi,支撑包路径,文件字节,解码RGBA像素
+1,2650,745,15.882,4.465,424,424,figures/manuscript/fig01_roadmap.png,相同,相同
+2,2650,1483,14.929,8.355,451,451,figures/manuscript/fig02_q1_alignment.png,相同,相同
+3,2650,1147,14.929,6.462,451,451,figures/manuscript/fig03_q1_residuals.png,相同,相同
+4,2650,1461,14.929,8.231,451,451,figures/manuscript/fig04_q2_fusion.png,相同,相同
+5,2650,1031,15.247,5.932,441,441,figures/manuscript/fig05_q2_simulation.png,相同,相同
+6,2650,1796,12.388,8.396,543,543,figures/manuscript/fig06_q3_bias_ellipse.png,相同,相同
+7,2650,1126,14.453,6.141,466,466,figures/manuscript/fig07_q3_model_cv.png,相同,相同
+8,2650,2204,11.149,9.273,604,604,figures/manuscript/fig08_q3_trajectory.png,相同,相同
+9,2650,2082,14.611,11.48,461,461,figures/manuscript/fig09_q3_kinematics.png,相同,相同
+10,2650,1023,15.882,6.131,424,424,figures/manuscript/fig10_q4_flow.png,相同,相同
+11,2650,1864,12.453,8.759,541,541,figures/manuscript/fig11_q4_sensitivity.png,相同,相同
+12,2650,1609,15.723,9.547,428,428,figures/manuscript/fig12_q4_tier_comparison.png,相同,相同
+13,2650,1340,13.5,6.826,499,499,figures/manuscript/fig13_q4_pareto.png,相同,相同
