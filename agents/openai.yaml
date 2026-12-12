@@ -1,0 +1,4 @@
+interface:
+  display_name: "数学建模论文修改"
+  short_description: "对照初稿与指导意见，逐问修订建模论文并核查图表、公式和复算结果"
+  default_prompt: "请用 $math-modeling-paper-revision 对照我的论文和指导意见，定位原文问题，按指定范围提出修改并说明核验结果。"
