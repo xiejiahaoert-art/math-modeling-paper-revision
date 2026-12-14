@@ -1,4 +1,4 @@
-# 博士论文排版修改样例
+# 排版修改示例 · 从摘要到参考文献与附录
 
 [五段口播](narration.md) · [可编辑 Word 练习稿](template.docx) · [逐块变化表](transitions.csv) · [匿名测量数据](geometry.zip) · [复算脚本](rebuild.py)
 
